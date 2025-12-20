@@ -1,17 +1,17 @@
 pipeline {
     agent any
-
+ 
     options {
         timestamps()
         skipDefaultCheckout()
     }
-
+ 
     environment {
         BUILD_LOCATION = 'pr-merge-block'
     }
-
+ 
     stages {
-
+ 
         /* =====================
            CHECKOUT
         ====================== */
@@ -20,7 +20,7 @@ pipeline {
                 checkout scm
             }
         }
-
+ 
         /* =====================
            PRE-MERGE (PR)
         ====================== */
@@ -30,10 +30,10 @@ pipeline {
             }
             steps {
                 script {
-
+ 
                     def compileSuccess = true
                     def failureReason = ''
-
+ 
                     try {
                         sh '''
                           dotnet restore
@@ -44,26 +44,26 @@ pipeline {
                         failureReason = 'Source Compilation Failed'
                         currentBuild.result = 'FAILURE'
                     }
-
+ 
                     // def message = buildPreMergeMessage(
                     //     compileSuccess,
                     //     failureReason,
                     //     env.BUILD_LOCATION
                     // )
-
+ 
                     // postPrComment(message)
-
+ 
                     if (!compileSuccess) {
                         error('Pre-merge validation failed')
                     }
-                 }
-           }
-         }
-
+                }
+            }
+        }
+ 
         /* =====================
            POST-MERGE (MAIN)
         ====================== */
-        stage('Post-Merge Build') {
+        stage('Post-Merge Validation') {
             when {
                 allOf {
                     branch 'main'
@@ -71,11 +71,24 @@ pipeline {
                 }
             }
             steps {
-                sh '''
-                  dotnet restore
-                  dotnet build -c Release
-                  dotnet publish -c Release
-                '''
+                script {
+                    def validationSuccess = true
+                    def failureReason = ''
+                    try {
+                        sh '''
+                        dotnet restore
+                        dotnet build -c Release
+                        dotnet test -c Release
+                        '''
+                    } catch (e) {
+                        validationSuccess = false
+                        failureReason = 'Post-Merge Validation Failed'
+                        currentBuild.result = 'FAILURE'
+                    }
+                    if (!validationSuccess) {
+                        error(failureReason)
+                    }
+                }
             }
         }
     }
