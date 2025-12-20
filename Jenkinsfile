@@ -24,26 +24,26 @@ pipeline {
         /* =====================
            PRE-MERGE (PR)
         ====================== */
-        // stage('Pre-Merge Validation') {
-        //     when {
-        //         expression { env.CHANGE_ID != null }
-        //     }
-        //     steps {
-        //         script {
+        stage('Pre-Merge Validation') {
+            when {
+                expression { env.CHANGE_ID != null }
+            }
+            steps {
+                script {
 
-        //             def compileSuccess = true
-        //             def failureReason = ''
+                    def compileSuccess = true
+                    def failureReason = ''
 
-        //             try {
-        //                 sh '''
-        //                   dotnet restore
-        //                   dotnet build
-        //                 '''
-        //             } catch (e) {
-        //                 compileSuccess = false
-        //                 failureReason = 'Source Compilation Failed'
-        //                 currentBuild.result = 'FAILURE'
-        //             }
+                    try {
+                        sh '''
+                          dotnet restore
+                          dotnet build
+                        '''
+                    } catch (e) {
+                        compileSuccess = false
+                        failureReason = 'Source Compilation Failed'
+                        currentBuild.result = 'FAILURE'
+                    }
 
                     // def message = buildPreMergeMessage(
                     //     compileSuccess,
@@ -53,12 +53,12 @@ pipeline {
 
                     // postPrComment(message)
 
-                    // if (!compileSuccess) {
-                    //     error('Pre-merge validation failed')
-                    // }
-        //         }
-        //     }
-        // }
+                    if (!compileSuccess) {
+                        error('Pre-merge validation failed')
+                    }
+                 }
+           }
+         }
 
         /* =====================
            POST-MERGE (MAIN)
