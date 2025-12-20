@@ -63,20 +63,20 @@ pipeline {
         /* =====================
            POST-MERGE (MAIN)
         ====================== */
-        // stage('Post-Merge Build') {
-        //     when {
-        //         allOf {
-        //             branch 'main'
-        //             expression { env.CHANGE_ID == null }
-        //         }
-        //     }
-        //     steps {
-        //         sh '''
-        //           dotnet restore
-        //           dotnet build -c Release
-        //           dotnet publish -c Release
-        //         '''
-        //     }
-        // }
+        stage('Post-Merge Build') {
+            when {
+                allOf {
+                    branch 'main'
+                    expression { env.CHANGE_ID == null }
+                }
+            }
+            steps {
+                sh '''
+                  dotnet restore
+                  dotnet build -c Release
+                  dotnet publish -c Release
+                '''
+            }
+        }
     }
 }
